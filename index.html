@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <title>관점 렌즈 · 인지편향 탐색기 &amp; 커뮤니티</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="12" r="5"></circle>
+              <circle cx="15" cy="12" r="5"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">관점 렌즈 · 인지편향 탐색기</h1>
+            <span class="brand-sub">같은 사실, 서로 다른 시선을 이해하는 프라이버시 우선 성찰 도구</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="pill-local" title="모든 데이터는 브라우저 내부에서만 처리됩니다">
+            <span class="dot-safe"></span>브라우저 내 로컬 처리
+          </span>
+          <button type="button" class="theme-btn" id="themeToggleBtn" aria-label="화면 테마 전환">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel">다크</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="주요 메뉴">
+        <button type="button" class="tab-btn" role="tab" id="tabBtn-bias" aria-selected="true" aria-controls="panel-bias" data-tab="bias">
+          <span>① 인지편향 자가 점검</span>
+          <span class="tab-badge" id="biasBadge">0/6</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tabBtn-profile" aria-selected="false" aria-controls="panel-profile" data-tab="profile">
+          <span>② 나의 관점 렌즈</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tabBtn-simulator" aria-selected="false" aria-controls="panel-simulator" data-tab="simulator">
+          <span>③ 같은 사실, 다른 시선</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tabBtn-community" aria-selected="false" aria-controls="panel-community" data-tab="community">
+          <span>④ 익명 관점 커뮤니티</span>
+          <span class="tab-badge" id="communityBadge">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: Cognitive Bias Check -->
+    <section id="panel-bias" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtn-bias">
+      <div class="hero-intro">
+        <span class="eyebrow">MODULE 01 · 자기 성찰형 시나리오</span>
+        <h2 class="section-title">우리의 뇌는 왜 같은 장면을 다르게 기억할까요?</h2>
+        <p class="section-desc">
+          정답을 맞히는 시험이 아닙니다. 일상에서 누구나 자연스럽게 겪는 6가지 상황을 떠올리며 자신의 첫 반응을 살펴보고,
+          생각의 지름길(휴리스틱)이 어떻게 작동하는지 가볍게 확인해 보세요.
+        </p>
+      </div>
+
+      <div class="notice-bar notice-clinical">
+        <span class="notice-icon" aria-hidden="true">ℹ️</span>
+        <div>
+          심리·인지 항목은 <strong>자기 이해와 관점 성찰용</strong>이며 의학적·임상적 진단이 아닙니다.
+          어떤 선택도 비난하거나 평가하지 않으며, 모든 응답은 이 브라우저 안에만 머뭅니다.
+        </div>
+      </div>
+
+      <div class="progress-row">
+        <span id="biasProgressText">6개 시나리오 중 0개 살펴봄</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="resetBiasBtn">점검 기록 초기화</button>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="biasProgressFill"></div>
+      </div>
+
+      <div class="bias-pills" id="biasPills" aria-label="인지편향 시나리오 선택"></div>
+
+      <div class="card" id="biasScenarioCard"></div>
+
+      <div class="card-muted mt-20 hidden" id="biasSummaryCard">
+        <div class="scenario-meta">
+          <h3 class="heading-md">나의 인지 지름길 살펴보기 요약</h3>
+          <span class="chip chip-accent">비임상적 자기 성찰 메모</span>
+        </div>
+        <p class="text-muted-sm mt-6">
+          아래 요약은 옳고 그름이 아니라, 어떤 상황에서 <strong>잠시 멈춤(Pause)</strong>이 도움이 될지 떠올리기 위한 개인 메모입니다.
+        </p>
+        <div class="summary-grid" id="biasSummaryGrid"></div>
+        <div class="nav-footer mt-18">
+          <button type="button" class="btn btn-secondary" data-jump-tab="profile">② 나의 관점 렌즈 설정하러 가기 →</button>
+          <button type="button" class="btn btn-primary" data-jump-tab="simulator">③ 같은 사실, 다른 시선 비교하기 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Standpoint Profile -->
+    <section id="panel-profile" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-profile">
+      <div class="hero-intro">
+        <span class="eyebrow">MODULE 02 · 선택형 · 로컬 전용</span>
+        <h2 class="section-title">나의 관점 렌즈 설정</h2>
+        <p class="section-desc">
+          우리가 어떤 위치에 서 있고 무엇을 먼저 걱정하느냐에 따라 같은 뉴스도 전혀 다른 신호로 읽힙니다.
+          원하는 항목만 가볍게 조정하거나 언제든 <strong>건너뛰기 / 비공개</strong>로 둘 수 있습니다.
+        </p>
+      </div>
+
+      <div class="notice-bar notice-privacy">
+        <span class="notice-icon" aria-hidden="true">🔒</span>
+        <div>
+          <strong>입력한 민감 정보는 브라우저 안에서만 계산되며 외부 서버로 전송되지 않습니다.</strong>
+          이 페이지는 외부 CDN·트래커·API를 전혀 호출하지 않으며, 브라우저 저장소(localStorage)에만 임시 저장됩니다.
+        </div>
+      </div>
+
+      <div class="notice-bar notice-clinical">
+        <span class="notice-icon" aria-hidden="true">ℹ️</span>
+        <div>
+          심리·인지 항목은 자기 이해와 관점 성찰용이며 의학적·임상적 진단이 아닙니다.
+        </div>
+      </div>
+
+      <div class="profile-layout">
+        <div class="card" id="profileFormCard">
+          <!-- Item 1: Worldview -->
+          <div class="profile-group">
+            <div class="profile-header">
+              <div>
+                <p class="profile-label">1. 세계관·신학관 스펙트럼</p>
+                <p class="profile-help">삶의 의미와 기준을 주로 어디에서 찾는지에 대한 개인적 경향</p>
+              </div>
+              <label class="skip-toggle" data-skip-label="worldview">
+                <input type="checkbox" id="skip-worldview"> 건너뛰기 / 비공개
+              </label>
+            </div>
+            <div class="slider-wrap" id="wrap-worldview">
+              <div class="slider-poles">
+                <span>전통·신앙 중심</span>
+                <span>균형·다원</span>
+                <span>세속·경험·인문 중심</span>
+              </div>
+              <input type="range" id="range-worldview" min="1" max="5" step="1" value="3">
+              <div class="slider-current" id="val-worldview">균형·다원 (3/5)</div>
+            </div>
+          </div>
+
+          <!-- Item 2: Socio-political -->
+          <div class="profile-group">
+            <div class="profile-header">
+              <div>
+                <p class="profile-label">2. 정치·사회 성향</p>
+                <p class="profile-help">변화와 안정, 시장과 공동체 책임 중 어디에 우선 무게를 두는지</p>
+              </div>
+              <label class="skip-toggle" data-skip-label="social">
+                <input type="checkbox" id="skip-social"> 건너뛰기 / 비공개
+              </label>
+            </div>
+            <div class="slider-wrap" id="wrap-social">
+              <div class="slider-poles">
+                <span>안정·질서·시장 중심</span>
+                <span>실용·균형</span>
+                <span>변화·평등·공동체 책임</span>
+              </div>
+              <input type="range" id="range-social" min="1" max="5" step="1" value="3">
+              <div class="slider-current" id="val-social">실용·균형 (3/5)</div>
+            </div>
+          </div>
+
+          <!-- Item 3: Cognitive tendency (non-clinical) -->
+          <div class="profile-group">
+            <div class="profile-header">
+              <div>
+                <p class="profile-label">3. 심리·인지 경향 (비임상적 자기 성찰용)</p>
+                <p class="profile-help">불확실성을 마주할 때와 정보를 해석할 때의 편안한 방향</p>
+              </div>
+              <label class="skip-toggle" data-skip-label="cognitive">
+                <input type="checkbox" id="skip-cognitive"> 건너뛰기 / 비공개
+              </label>
+            </div>
+            <div class="slider-wrap" id="wrap-cognitive">
+              <div class="mb-14">
+                <div class="slider-poles">
+                  <span>신중·위험회피</span>
+                  <span>균형</span>
+                  <span>낙관·도전</span>
+                </div>
+                <input type="range" id="range-risk" min="1" max="5" step="1" value="3">
+                <div class="slider-current" id="val-risk">신중과 도전의 균형 (3/5)</div>
+              </div>
+              <div>
+                <div class="slider-poles">
+                  <span>직관·맥락 중심</span>
+                  <span>혼합</span>
+                  <span>분석·데이터 중심</span>
+                </div>
+                <input type="range" id="range-thinking" min="1" max="5" step="1" value="3">
+                <div class="slider-current" id="val-thinking">직관과 분석의 혼합 (3/5)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item 4: Family / Caregiving -->
+          <div class="profile-group">
+            <div class="profile-header">
+              <div>
+                <p class="profile-label">4. 가족 관계·돌봄 환경</p>
+                <p class="profile-help">현재 생활 리듬과 책임 범위 (복수 선택 가능)</p>
+              </div>
+              <label class="skip-toggle" data-skip-label="family">
+                <input type="checkbox" id="skip-family"> 건너뛰기 / 비공개
+              </label>
+            </div>
+            <div class="slider-wrap" id="wrap-family">
+              <div class="pill-select-group" id="familyChoices"></div>
+            </div>
+          </div>
+
+          <!-- Item 5: Income decile comfort -->
+          <div class="profile-group">
+            <div class="profile-header">
+              <div>
+                <p class="profile-label">5. 소득·경제적 여유 분위 (자가 입력·선택형)</p>
+                <p class="profile-help">실제 금액이 아닌, 갑작스러운 지출에 대한 체감 여유도(1~10분위)</p>
+              </div>
+              <label class="skip-toggle" data-skip-label="income">
+                <input type="checkbox" id="skip-income"> 건너뛰기 / 비공개
+              </label>
+            </div>
+            <div class="slider-wrap" id="wrap-income">
+              <div class="slider-poles">
+                <span>1분위 (여유 매우 적음)</span>
+                <span>5분위 (보통)</span>
+                <span>10분위 (여유 충분)</span>
+              </div>
+              <input type="range" id="range-income" min="1" max="10" step="1" value="5">
+              <div class="slider-current" id="val-income">체감 5분위 (보통 수준의 완충 여력)</div>
+            </div>
+          </div>
+
+          <div class="nav-footer">
+            <button type="button" class="btn btn-danger-outline btn-sm" id="resetProfileBtn">모든 로컬 프로필 비우기</button>
+            <button type="button" class="btn btn-primary" data-jump-tab="simulator">이 렌즈로 시선 시뮬레이터 보기 →</button>
+          </div>
+        </div>
+
+        <aside class="card preview-card">
+          <div class="scenario-meta">
+            <h3 class="heading-sm">나의 렌즈 미리보기</h3>
+            <span class="chip chip-accent">로컬 계산</span>
+          </div>
+          <p class="preview-desc">
+            비공개로 설정한 항목은 시뮬레이터에서 자동으로 제외되며, 어디에도 기록되지 않습니다.
+          </p>
+          <div id="profilePreviewMeters"></div>
+          <div class="card-muted tip-box">
+            <strong class="text-ink">Tip:</strong> 설정을 모두 건너뛰어도 ③ 시선 시뮬레이터와 ④ 커뮤니티의 모든 기능을 똑같이 이용할 수 있습니다.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: Perspective Shift Simulator -->
+    <section id="panel-simulator" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-simulator">
+      <div class="hero-intro">
+        <span class="eyebrow">MODULE 03 · Perspective Shift Simulator</span>
+        <h2 class="section-title">같은 사실, 다른 시선</h2>
+        <p class="section-desc">
+          의견이 갈리는 이유는 한쪽이 덜 똑똑하거나 나빠서라기보다, 서로 <strong>다른 위험·유인·삶의 경험</strong>을
+          가장 먼저 마주하고 있기 때문입니다. 변하지 않는 사실 위에 4~5개의 렌즈를 겹쳐 보세요.
+        </p>
+      </div>
+
+      <div class="topic-selector" id="topicSelector" aria-label="주제 선택"></div>
+
+      <div class="fact-box" id="factBox"></div>
+
+      <div class="lenses-grid" id="lensesGrid"></div>
+
+      <div class="compare-box" id="compareBox">
+        <div class="scenario-meta">
+          <div>
+            <h3 class="heading-md">내 렌즈 vs 반대 렌즈 (Steel-man) 비교</h3>
+            <p class="text-muted-xs mt-3">
+              상대 주장을 가장 약하게가 아니라, <strong>가장 설득력 있게 다듬은 버전(Steel-man)</strong>으로 나란히 읽어 보세요.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="autoMatchLensBtn">로컬 프로필 기반 추천 렌즈 맞추기</button>
+        </div>
+
+        <div class="compare-controls">
+          <div class="compare-select-wrap">
+            <label for="leftLensSelect">내가 가까운 시선 (내 렌즈)</label>
+            <select id="leftLensSelect"></select>
+          </div>
+          <div class="compare-select-wrap">
+            <label for="rightLensSelect">나와 다른 시선 (반대 렌즈 · Steel-man)</label>
+            <select id="rightLensSelect"></select>
+          </div>
+        </div>
+
+        <div class="compare-slider-box">
+          <div class="slider-poles poles-strong">
+            <span id="sliderLeftLabel">내 렌즈에 무게</span>
+            <span id="sliderMidLabel">균형</span>
+            <span id="sliderRightLabel">반대 렌즈에 무게</span>
+          </div>
+          <input type="range" id="compareRange" min="0" max="100" value="50" aria-label="관점 비중 슬라이더">
+        </div>
+
+        <div class="compare-sides">
+          <div class="compare-side-card side-left" id="compareLeftCard"></div>
+          <div class="compare-side-card side-right" id="compareRightCard"></div>
+        </div>
+
+        <div class="shared-value-banner" id="sharedValueBanner"></div>
+
+        <div class="nav-footer mt-16">
+          <span class="text-muted-xs">이 주제에 대한 나의 성찰을 익명으로 남겨 볼까요?</span>
+          <button type="button" class="btn btn-primary btn-sm" id="shareToCommunityBtn">④ 커뮤니티에 이 주제로 글쓰기 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Anonymous Community -->
+    <section id="panel-community" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-community">
+      <div class="hero-intro">
+        <span class="eyebrow">MODULE 04 · 로컬 프로토타입 + 백엔드 확장 설계</span>
+        <h2 class="section-title">익명 관점 커뮤니티</h2>
+        <p class="section-desc">
+          비난이나 단순 찬반 투표 대신, <strong>‘내가 인정하는 반대 측의 가장 강한 논리(Steel-man)’</strong>를 함께 적으며
+          시야를 넓히는 공간입니다. 현재 버전은 서버 없이 이 브라우저의 로컬 저장소에서 동작합니다.
+        </p>
+      </div>
+
+      <div class="community-toolbar">
+        <div class="toolbar-cluster">
+          <button type="button" class="btn btn-primary" id="toggleComposerBtn">+ 익명 성찰 글쓰기</button>
+          <span class="chip chip-amber">로컬 저장 프로토타입</span>
+        </div>
+        <div class="toolbar-cluster">
+          <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">JSON 내보내기</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="importJsonBtn">JSON 가져오기</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
+          <button type="button" class="btn btn-ghost btn-sm" id="resetCommunityBtn">샘플로 초기화</button>
+        </div>
+      </div>
+
+      <!-- Composer Form -->
+      <div class="card composer-card hidden" id="composerCard">
+        <div class="scenario-meta mb-12">
+          <h3 class="heading-md-sm">익명 관점 성찰 작성</h3>
+          <button type="button" class="btn btn-ghost btn-sm" id="closeComposerBtn">닫기</button>
+        </div>
+        <form id="postForm">
+          <div class="composer-grid">
+            <div class="form-field">
+              <label for="postNickname">닉네임 (선택)</label>
+              <input type="text" id="postNickname" maxlength="24" placeholder="예: 익명의 관찰자">
+            </div>
+            <div class="form-field">
+              <label for="postTopic">주제</label>
+              <select id="postTopic">
+                <option value="주거·부동산">주거·부동산</option>
+                <option value="AI와 일자리">AI와 일자리</option>
+                <option value="최저임금·물가">최저임금·물가</option>
+                <option value="복지·세금">복지·세금</option>
+                <option value="기타 일상">기타 일상</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="postLensTag">선택적 익명 렌즈 태그 (민감정보 비강제)</label>
+              <select id="postLensTag">
+                <option value="비공개">선택 안 함 (비공개)</option>
+                <option value="신중·안정 중시">신중·안정 중시</option>
+                <option value="변화·분배 중시">변화·분배 중시</option>
+                <option value="시장·효율 중시">시장·효율 중시</option>
+                <option value="돌봄·가족 경험">돌봄·가족 경험</option>
+                <option value="1인·독립 가구">1인·독립 가구</option>
+                <option value="전통·신앙 렌즈">전통·신앙 렌즈</option>
+                <option value="세속·인문 렌즈">세속·인문 렌즈</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="postMyView">내 시선 (현재 내가 가장 먼저 보게 되는 위험이나 경험)</label>
+            <textarea id="postMyView" maxlength="600" placeholder="예: 저는 1인 가구 세입자 입장이라 전월세 안정이 가장 먼저 눈에 들어옵니다..." required></textarea>
+          </div>
+
+          <div class="form-field">
+            <label for="postSteelman">내가 인정하는 반대 측의 가장 강한 논리 (Steel-man)</label>
+            <textarea id="postSteelman" maxlength="600" placeholder="예: 하지만 집을 짓고 유지하는 비용과 공급자의 유인을 무시하면 장기적으로 물량이 줄어 더 어려워질 수 있다는 점도 이해됩니다." required></textarea>
+          </div>
+
+          <div class="form-footer">
+            <span class="text-subtle-xs">※ 민감한 개인정보(실명·소득금액·건강·연락처 등)는 적지 말아 주세요.</span>
+            <button type="submit" class="btn btn-primary">로컬 커뮤니티에 게시</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="card-muted mb-16">
+        <div class="filter-row">
+          <input type="text" id="communitySearch" placeholder="키워드 검색 (내 시선, Steel-man, 닉네임)..." aria-label="커뮤니티 검색">
+          <select id="filterLens" aria-label="렌즈 태그 필터">
+            <option value="ALL">모든 렌즈 태그</option>
+            <option value="비공개">비공개</option>
+            <option value="신중·안정 중시">신중·안정 중시</option>
+            <option value="변화·분배 중시">변화·분배 중시</option>
+            <option value="시장·효율 중시">시장·효율 중시</option>
+            <option value="돌봄·가족 경험">돌봄·가족 경험</option>
+            <option value="1인·독립 가구">1인·독립 가구</option>
+            <option value="전통·신앙 렌즈">전통·신앙 렌즈</option>
+            <option value="세속·인문 렌즈">세속·인문 렌즈</option>
+          </select>
+          <select id="communitySort" aria-label="정렬 방식">
+            <option value="newest">최신순</option>
+            <option value="broadened">시야 확장순</option>
+          </select>
+        </div>
+        <div class="bias-pills mb-0" id="topicFilterPills"></div>
+      </div>
+
+      <div class="post-list" id="postList"></div>
+
+      <details class="card-muted backend-guide">
+        <summary>실제 다중 사용자 백엔드 연결 시 필요한 설계 요약 (Supabase / Firebase 기준)</summary>
+        <ul>
+          <li><strong>민감 프로필 분리 저장:</strong> ② 나의 관점 렌즈의 원본 슬라이더 값(세계관·심리·소득 분위 등)은 서버로 보내지 않고 기기 내에만 두고, 게시글 작성 시 사용자가 직접 고른 거친 익명 태그만 선택적으로 전송합니다.</li>
+          <li><strong>행 수준 익명성(RLS):</strong> Supabase Row-Level Security 등을 적용해 작성자 내부 ID/이메일/IP가 다른 사용자의 응답 페이로드에 절대 노출되지 않도록 뷰(View)나 서버 함수로 분리합니다.</li>
+          <li><strong>도배 방지 및 콘텐츠 안전:</strong> 요청 속도 제한(Rate limiting), 입력 길이·스키마 검증, 서버 측 HTML 이스케이프/정화, 신고·모더레이션 큐를 추가해 건설적 대화를 유지합니다.</li>
+          <li><strong>그룹 스냅샷 공유:</strong> 지금 버전에서도 위의 <strong>JSON 내보내기 / 가져오기</strong> 버튼으로 워크숍·스터디 모임끼리 성찰 카드를 안전하게 주고받을 수 있습니다.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>관점 렌즈 · 인지편향 탐색기 &amp; 커뮤니티 (로컬 프로토타입)</span>
+    <span>외부 서버 전송 없음 · 의학적/임상적 진단 도구가 아닙니다</span>
+  </footer>
+
+  <!-- In-page Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 id="modalTitle">확인</h3>
+      <p id="modalMessage"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modalCancelBtn">취소</button>
+        <button type="button" class="btn btn-primary" id="modalConfirmBtn">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
